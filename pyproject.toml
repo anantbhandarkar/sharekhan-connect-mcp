@@ -94,11 +94,11 @@ security = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/sharekhan-mcp/sharekhan-connect-mcp"
-Documentation = "https://github.com/sharekhan-mcp/sharekhan-connect-mcp#readme"
-Repository = "https://github.com/sharekhan-mcp/sharekhan-connect-mcp.git"
-Issues = "https://github.com/sharekhan-mcp/sharekhan-connect-mcp/issues"
-Changelog = "https://github.com/sharekhan-mcp/sharekhan-connect-mcp/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/anantbhandarkar/sharekhan-connect-mcp"
+Documentation = "https://github.com/anantbhandarkar/sharekhan-connect-mcp#readme"
+Repository = "https://github.com/anantbhandarkar/sharekhan-connect-mcp.git"
+Issues = "https://github.com/anantbhandarkar/sharekhan-connect-mcp/issues"
+Changelog = "https://github.com/anantbhandarkar/sharekhan-connect-mcp/blob/main/CHANGELOG.md"
 
 [project.scripts]
 sharekhan-mcp = "sharekhan_connect_mcp.server:main"
