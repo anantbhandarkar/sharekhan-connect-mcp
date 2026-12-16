@@ -135,7 +135,12 @@ def test_every_tool_has_title_and_all_hints() -> None:
     for name, t in tools.items():
         a = t.annotations
         assert t.title, name
-        for hint in ("read_only_hint", "destructive_hint", "idempotent_hint", "open_world_hint"):
+        for hint in (
+            "read_only_hint",
+            "destructive_hint",
+            "idempotent_hint",
+            "open_world_hint",
+        ):
             assert getattr(a, hint) is not None, f"{name}.{hint}"
         if name.startswith("get_") or name == "auth_status":
             assert a.read_only_hint is True and a.destructive_hint is False, name
@@ -218,7 +223,11 @@ def test_stdio_smoke_initialize_and_list(tmp_path) -> None:
         {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
     ]
     proc = subprocess.Popen(
-        [sys.executable, "-c", "from sharekhan_connect_mcp.mcp_server import main; main()"],
+        [
+            sys.executable,
+            "-c",
+            "from sharekhan_connect_mcp.mcp_server import main; main()",
+        ],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,

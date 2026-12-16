@@ -23,7 +23,6 @@ from .session import SharekhanSessionManager
 from .tools import SharekhanMCPTools
 from .websocket import SharekhanWebSocketClient
 
-
 HTTP_READ_TOOLS = (
     "get_holdings",
     "get_positions",

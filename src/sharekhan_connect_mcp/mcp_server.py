@@ -228,7 +228,9 @@ def build_server(
     def get_historical_data(
         exchange: Exchange,
         scrip_code: ScripCode,
-        interval: Literal["1minute", "5minute", "15minute", "30minute", "60minute", "day"],
+        interval: Literal[
+            "1minute", "5minute", "15minute", "30minute", "60minute", "day"
+        ],
         from_date: date,
         to_date: date,
     ) -> Dict[str, Any]:
@@ -341,7 +343,8 @@ def main() -> None:
         settings = Settings(_env_file=None)  # type: ignore[call-arg]
     except Exception as exc:  # pydantic.ValidationError
         missing = ", ".join(
-            str(e.get("loc", ("?",))[0]).upper() for e in getattr(exc, "errors", lambda: [])()
+            str(e.get("loc", ("?",))[0]).upper()
+            for e in getattr(exc, "errors", lambda: [])()
         )
         print(
             f"sharekhan-connect-mcp: invalid or missing env vars: {missing or exc}. "
