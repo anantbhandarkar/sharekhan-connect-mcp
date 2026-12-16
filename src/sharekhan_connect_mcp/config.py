@@ -5,8 +5,8 @@ Configuration settings for Sharekhan MCP Server
 import os
 from typing import Optional, Union
 
-from pydantic import Field, validator
-from pydantic_settings import BaseSettings
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     # MCP Server Configuration
     mcp_port: int = Field(default=8080, description="MCP server port")
     mcp_host: str = Field(
-        default="0.0.0.0", description="MCP server host"  # nosec: B104
+        default="127.0.0.1", description="HTTP mode bind host (local only by default)"
     )
     redirect_uri: str = Field(
         default="http://localhost:8080/auth/callback",
@@ -61,7 +61,8 @@ class Settings(BaseSettings):
         description="Maximum reconnection attempts",
     )
 
-    @validator("sharekhan_version_id")
+    @field_validator("sharekhan_version_id", mode="before")
+    @classmethod
     def validate_version_id(cls, v: Union[str, int, None]) -> Union[str, None]:
         """Validate version ID is one of the allowed values"""
         if v is None or v == "null":
@@ -70,14 +71,16 @@ class Settings(BaseSettings):
             return str(v)
         raise ValueError("SHAREKHAN_VERSION_ID must be null, 1005, or 1006")
 
-    @validator("sharekhan_customer_id")
+    @field_validator("sharekhan_customer_id")
+    @classmethod
     def validate_customer_id(cls, v: str) -> str:
         """Validate customer ID is numeric"""
         if not str(v).isdigit():
             raise ValueError("SHAREKHAN_CUSTOMER_ID must be numeric")
         return str(v)
 
-    @validator("sharekhan_api_key", "sharekhan_secret_key")
+    @field_validator("sharekhan_api_key", "sharekhan_secret_key")
+    @classmethod
     def validate_required_fields(cls, v: str) -> str:
         """Validate required fields are not empty"""
         if not v or v.strip() == "":
@@ -127,7 +130,6 @@ class Settings(BaseSettings):
             "state": self.sharekhan_state,
         }
 
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
-        case_sensitive = False
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", case_sensitive=False
+    )

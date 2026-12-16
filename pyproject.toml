@@ -4,15 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sharekhan-connect-mcp"
-version = "1.0.0"
-description = "A Model Context Protocol (MCP) server for Sharekhan trading APIs"
+version = "1.1.0"
+description = "MCP server for the Sharekhan broker API: read-only by default, trading behind an explicit env flag"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [
-    {name = "Sharekhan MCP Team", email = "support@sharekhan-mcp.com"}
-]
-maintainers = [
-    {name = "Sharekhan MCP Team", email = "support@sharekhan-mcp.com"}
+    {name = "anantbhandarkar"}
 ]
 keywords = [
     "mcp", "model-context-protocol", "sharekhan", "trading", "api", 
@@ -25,18 +22,18 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Office/Business :: Financial :: Investment",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: System :: Networking",
     "Typing :: Typed"
 ]
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 dependencies = [
+    "mcp>=2.3.0,<3",
     "fastapi>=0.104.1",
     "uvicorn>=0.24.0",
     "pydantic>=2.5.0",
@@ -101,9 +98,8 @@ Issues = "https://github.com/anantbhandarkar/sharekhan-connect-mcp/issues"
 Changelog = "https://github.com/anantbhandarkar/sharekhan-connect-mcp/blob/main/CHANGELOG.md"
 
 [project.scripts]
+sharekhan-connect-mcp = "sharekhan_connect_mcp.mcp_server:main"
 sharekhan-mcp = "sharekhan_connect_mcp.server:main"
-
-[project.gui-scripts]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -113,7 +109,7 @@ sharekhan_connect_mcp = ["*.json", "*.md"]
 
 [tool.black]
 line-length = 88
-target-version = ['py38']
+target-version = ['py310']
 include = '\.pyi?$'
 extend-exclude = '''
 /(
@@ -136,7 +132,7 @@ line_length = 88
 known_first_party = ["sharekhan_connect_mcp"]
 
 [tool.mypy]
-python_version = "3.9"
+python_version = "3.10"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true

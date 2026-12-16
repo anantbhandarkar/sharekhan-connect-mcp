@@ -1,61 +1,36 @@
 # Sharekhan Connect MCP
 
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+<!-- mcp-name: io.github.anantbhandarkar/sharekhan-connect-mcp -->
+
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Documentation](https://img.shields.io/badge/docs-available-green.svg)](https://github.com/anantbhandarkar/sharekhan-connect-mcp#readme)
 [![CI](https://github.com/anantbhandarkar/sharekhan-connect-mcp/workflows/CI/badge.svg)](https://github.com/anantbhandarkar/sharekhan-connect-mcp/actions)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-[![Imports: isort](https://img.shields.io/badge/%20imports-isort-%231674b1?style=flat&labelColor=ef8336)](https://pycqa.github.io/isort/)
 
 > **Unofficial project. Not affiliated with, endorsed by or supported by Sharekhan.**
-> Use is at your own risk, with no warranty (see LICENSE). This software can place real orders.
-> Trading involves risk of financial loss. Test with non-live settings first and review every action before you approve it.
+> Use is at your own risk, with no warranty (see LICENSE). With trading enabled, this
+> software can send real orders. Trading involves risk of financial loss.
 
-A Model Context Protocol (MCP) server for Sharekhan trading APIs, enabling AI agents to perform comprehensive trading operations through a standardized interface.
+An MCP server (stdio) that connects an AI assistant to the Sharekhan broker API. It is
+built on the official MCP Python SDK (`mcp` 2.x) and targets MCP spec revision 2026-07-28.
 
-## 🚀 Quick Start
+**Read-only by default.** The assistant can read holdings, positions, orders, trades and
+market data. It cannot place, modify or cancel orders unless you set
+`SHAREKHAN_ENABLE_TRADING=1`.
 
-### Installation
+MCP Registry name: `io.github.anantbhandarkar/sharekhan-connect-mcp`
 
-Choose your preferred method:
+## Install
 
-**Via uv (Recommended):**
 ```bash
-uvx install sharekhan-connect-mcp
+uvx sharekhan-connect-mcp          # run without installing
+pip install sharekhan-connect-mcp  # or install into an environment
 ```
 
-**Via pip:**
-```bash
-pip install sharekhan-connect-mcp
-```
+Python 3.10 or newer is required.
 
-**From source:**
-```bash
-git clone https://github.com/anantbhandarkar/sharekhan-connect-mcp.git
-cd sharekhan-connect-mcp
-pip install -e .
-```
+## Configure your MCP client
 
-### Configuration
-
-1. **Get your Sharekhan API credentials** from [Sharekhan API Documentation](docs/sharekhan-api-guide.md)
-
-2. **Set up environment variables:**
-```bash
-export SHAREKHAN_API_KEY="your_api_key"
-export SHAREKHAN_SECRET_KEY="your_secret_key"
-export SHAREKHAN_CUSTOMER_ID="your_customer_id"
-export SHAREKHAN_VERSION_ID="1005"
-```
-
-3. **Run the server:**
-```bash
-sharekhan-mcp
-```
-
-### Claude Desktop Integration
-
-Add to your Claude Desktop MCP configuration:
+Claude Desktop, Claude Code or any MCP client that runs stdio servers:
 
 ```json
 {
@@ -64,148 +39,88 @@ Add to your Claude Desktop MCP configuration:
       "command": "uvx",
       "args": ["sharekhan-connect-mcp"],
       "env": {
-        "SHAREKHAN_API_KEY": "your_key",
-        "SHAREKHAN_SECRET_KEY": "your_secret",
-        "SHAREKHAN_CUSTOMER_ID": "your_id"
+        "SHAREKHAN_API_KEY": "<your api key>",
+        "SHAREKHAN_SECRET_KEY": "<your secret key>",
+        "SHAREKHAN_CUSTOMER_ID": "<your numeric customer id>"
       }
     }
   }
 }
 ```
 
-## ✨ Features
+## Environment variables
 
-- **📈 Trading Operations**: Place, modify, and cancel orders
-- **💼 Portfolio Management**: Access holdings, positions, and trade history
-- **📊 Market Data**: Get real-time quotes and historical data
-- **🔄 Real-time Updates**: WebSocket integration for live market feeds
-- **🔐 Secure Authentication**: OAuth-based authentication with Sharekhan
-- **📊 Monitoring**: Built-in health checks and performance metrics
-- **🤖 AI-Ready**: Full MCP protocol support for AI agents
+The stdio server reads configuration from environment variables only. It does not read
+a `.env` file.
 
-## 🛠️ Available Tools
+| Variable | Required | Secret | Meaning |
+|---|---|---|---|
+| `SHAREKHAN_API_KEY` | yes | yes | Sharekhan API key |
+| `SHAREKHAN_SECRET_KEY` | yes | yes | Sharekhan secret key |
+| `SHAREKHAN_CUSTOMER_ID` | yes | no | Numeric customer (login) ID. Every account tool uses this ID; the assistant cannot pass another one. |
+| `SHAREKHAN_VENDOR_KEY` | no | yes | Vendor key, only for vendor login |
+| `SHAREKHAN_VERSION_ID` | no | no | `1005` (default), `1006` or `null` |
+| `SHAREKHAN_STATE` | no | no | OAuth state value |
+| `SHAREKHAN_ENABLE_TRADING` | no | no | `1` registers the order tools. Any other value, or unset, keeps them off. |
+| `LOG_LEVEL` | no | no | Log level on stderr (default `WARNING`) |
 
-### Trading Operations
-- `place_order` - Place trading orders
-- `modify_order` - Modify existing orders  
-- `cancel_order` - Cancel orders
+## Tools
 
-### Portfolio Management
-- `get_holdings` - Retrieve portfolio holdings
-- `get_positions` - Get trading positions
-- `get_orders` - Access order book
-- `get_trades` - Get trade history
+| Tool | Read-only | Destructive | Idempotent | Open world |
+|---|---|---|---|---|
+| `get_login_url` | yes | no | yes | no |
+| `authenticate` | no | no | no | yes |
+| `auth_status` | yes | no | yes | no |
+| `logout` | no | no | yes | no |
+| `get_holdings` | yes | no | yes | yes |
+| `get_positions` | yes | no | yes | yes |
+| `get_orders` | yes | no | yes | yes |
+| `get_trades` | yes | no | yes | yes |
+| `get_quote` | yes | no | yes | yes |
+| `get_historical_data` | yes | no | yes | yes |
+| `place_order` (flag only) | no | **yes** | no | yes |
+| `modify_order` (flag only) | no | **yes** | no | yes |
+| `cancel_order` (flag only) | no | **yes** | yes | yes |
 
-### Market Data
-- `get_historical_data` - Fetch historical market data
-- `get_quote` - Get current market quotes
+Login flow: call `get_login_url`, log in in your browser, copy the `request_token` from
+the redirect, then call `authenticate`. The access token stays in memory only.
 
-### Authentication
-- `authenticate` - Complete authentication flow
-- `get_login_url` - Generate login URL
+## Trading flag
 
-## 📚 Documentation
+Set `SHAREKHAN_ENABLE_TRADING=1` in the client `env` block only if you accept that the
+assistant can send live orders. When the flag is off, the three order tools are not
+registered: they do not appear in `tools/list` and a call to them fails. When the flag is
+on, each order tool says "REAL MONEY" in its title and description and carries
+`destructiveHint: true`, so a well-behaved client asks you before each call.
 
-- **[Quick Start Guide](docs/QUICKSTART.md)** - 5-minute setup guide
-- **[Configuration Guide](docs/CONFIGURATION.md)** - Detailed configuration options
-- **[MCP Integration](docs/MCP_INTEGRATION.md)** - Claude Desktop and MCP client setup
+## Safety
 
-## 🔧 Configuration
+- Read-only by default. Order tools exist only behind `SHAREKHAN_ENABLE_TRADING=1`.
+- Credentials come from environment variables only. Nothing is written to disk.
+- Every tool argument is validated: exchange and scrip codes by pattern, quantity
+  1 to 1,000,000, price greater than 0, enums for side, order type, product, validity
+  and interval, `LIMIT` needs a price, `MARKET` must not have one, date ranges must be
+  ordered and not in the future.
+- The customer ID comes from configuration, never from the assistant.
+- Only `MARKET` and `LIMIT` order types are supported. Stop-loss orders are not.
+- Always review each order the assistant proposes before you approve it.
 
-### Required Environment Variables
+## Legacy HTTP mode
+
+`sharekhan-mcp --http` starts the older local REST API (FastAPI). It binds to
+`127.0.0.1` by default, reads a `.env` file, and also refuses order tools unless
+`SHAREKHAN_ENABLE_TRADING=1`. It has no authentication of its own: do not expose it to a
+network. The Docker image runs this mode. MCP clients should use the stdio server above.
+
+## Development
 
 ```bash
-SHAREKHAN_API_KEY=your_api_key_here
-SHAREKHAN_SECRET_KEY=your_secret_key_here
-SHAREKHAN_CUSTOMER_ID=your_customer_id
-SHAREKHAN_VERSION_ID=1005  # or 1006, or null
+uv venv && uv pip install -e ".[test]"
+.venv/bin/python -m pytest
 ```
 
-### Optional Configuration
+The tests use a fake Sharekhan client. They make no network calls.
 
-```bash
-SHAREKHAN_VENDOR_KEY=your_vendor_key  # For vendor login
-MCP_HOST=0.0.0.0
-MCP_PORT=8080
-REDIRECT_URI=http://localhost:8080/auth/callback
-LOG_LEVEL=INFO
-```
+## License
 
-## 🐳 Docker Deployment
-
-```bash
-# Build and run with Docker
-docker build -t sharekhan-connect-mcp .
-docker run -d \
-  --name sharekhan-mcp \
-  -p 8080:8080 \
-  -e SHAREKHAN_API_KEY=your_key \
-  -e SHAREKHAN_SECRET_KEY=your_secret \
-  -e SHAREKHAN_CUSTOMER_ID=your_id \
-  sharekhan-connect-mcp
-```
-
-## 🔒 Security
-
-- ✅ Token-based authentication
-- ✅ Input validation with Pydantic
-- ✅ Centralized error handling
-- ✅ Structured logging
-- ✅ Environment-based configuration
-- ✅ No credentials in code
-
-## 🏗️ Architecture
-
-The server follows a layered architecture:
-
-- **MCP Protocol Layer** - Tool interface and communication
-- **FastAPI Server** - HTTP API and request routing
-- **Business Logic** - Trading operations and validation
-- **Service Layer** - API client and session management
-- **Infrastructure** - Configuration, logging, and monitoring
-
-## 📊 Monitoring
-
-Built-in monitoring includes:
-
-- Request metrics and performance tracking
-- System resource monitoring (CPU, memory, disk)
-- Error tracking and categorization
-- API health checks
-- Tool usage analytics
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🆘 Support
-
-- **Configuration Issues**: Check [CONFIGURATION.md](docs/CONFIGURATION.md)
-- **Setup Problems**: See [QUICKSTART.md](docs/QUICKSTART.md)
-- **API Issues**: Contact [Sharekhan Support](https://www.sharekhan.com/api-documentation)
-- **MCP Server Issues**: Open an issue in this repository
-
-## ⚠️ Important Notes
-
-- **Never commit your `.env` file** to version control
-- **Test with small amounts** in sandbox mode first
-- **Keep your API credentials secure**
-- **Monitor your API usage** through Sharekhan's dashboard
-
-## 🔗 Links
-
-- [Sharekhan API Documentation](https://www.sharekhan.com/api-documentation)
-- [Model Context Protocol](https://modelcontextprotocol.io/)
-- [Claude Desktop](https://claude.ai/desktop)
-
----
-
-**Ready to get started?** Jump to [QUICKSTART.md](docs/QUICKSTART.md) for a 5-minute setup! 🚀
+MIT. See [LICENSE](LICENSE).

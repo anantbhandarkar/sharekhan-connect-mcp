@@ -14,12 +14,25 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
 
+from . import __version__
 from .client import SharekhanClient
 from .config import Settings
 from .logger import setup_logging
+from .mcp_server import TRADING_TOOLS, trading_enabled
 from .session import SharekhanSessionManager
 from .tools import SharekhanMCPTools
 from .websocket import SharekhanWebSocketClient
+
+
+HTTP_READ_TOOLS = (
+    "get_holdings",
+    "get_positions",
+    "get_orders",
+    "get_trades",
+    "get_historical_data",
+    "get_quote",
+    "get_login_url",
+)
 
 
 # Mock MCP classes for compatibility
@@ -92,7 +105,7 @@ class SharekhanMCPServer:
         self.app = FastAPI(
             title="Sharekhan MCP Server",
             description="MCP server for Sharekhan trading APIs",
-            version="1.0.0",
+            version=__version__,
             lifespan=lifespan,
         )
 
@@ -107,12 +120,13 @@ class SharekhanMCPServer:
 
     def _setup_middleware(self) -> None:
         """Setup FastAPI middleware"""
+        # No wildcard CORS with credentials: a web page must not drive this API.
         self.app.add_middleware(
             CORSMiddleware,
-            allow_origins=["*"],
-            allow_credentials=True,
-            allow_methods=["*"],
-            allow_headers=["*"],
+            allow_origins=["http://localhost", "http://127.0.0.1"],
+            allow_credentials=False,
+            allow_methods=["GET", "POST"],
+            allow_headers=["Content-Type"],
         )
 
     def _setup_routes(self) -> None:
@@ -123,7 +137,7 @@ class SharekhanMCPServer:
             """Root endpoint"""
             return {
                 "message": "Sharekhan MCP Server",
-                "version": "1.0.0",
+                "version": __version__,
                 "status": "running",
             }
 
@@ -200,13 +214,9 @@ class SharekhanMCPServer:
                 if not tools:
                     raise HTTPException(status_code=503, detail="Tools not initialized")
 
-                # Get all tool methods from the tools class
-                tool_methods = [
-                    method
-                    for method in dir(tools)
-                    if not method.startswith("_")
-                    and hasattr(getattr(tools, method), "__name__")
-                ]
+                tool_methods = list(HTTP_READ_TOOLS)
+                if trading_enabled():
+                    tool_methods += list(TRADING_TOOLS)
 
                 return {"tools": tool_methods, "total": len(tool_methods)}
 
@@ -224,8 +234,13 @@ class SharekhanMCPServer:
                 if not tools:
                     raise HTTPException(status_code=503, detail="Tools not initialized")
 
-                # Get the tool method
-                tool_method = getattr(tools, tool_name, None)
+                # Only named tools; trading tools need the explicit env flag.
+                allowed = set(HTTP_READ_TOOLS)
+                if trading_enabled():
+                    allowed |= set(TRADING_TOOLS)
+                tool_method = (
+                    getattr(tools, tool_name, None) if tool_name in allowed else None
+                )
                 if not tool_method:
                     raise HTTPException(
                         status_code=404, detail=f"Tool '{tool_name}' not found"
@@ -235,6 +250,8 @@ class SharekhanMCPServer:
                 result = await tool_method(**request_data)
                 return cast(Dict[str, Any], result)
 
+            except HTTPException:
+                raise
             except Exception as e:
                 logger.error(f"Tool execution failed: {e}")
                 raise HTTPException(status_code=500, detail=str(e))
@@ -314,12 +331,23 @@ def main() -> None:
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {__version__}"
     )
+    parser.add_argument(
+        "--http",
+        action="store_true",
+        help="Run the legacy local REST API instead of the MCP stdio server",
+    )
     parser.add_argument("--port", type=int, help="Server port (default: from config)")
     parser.add_argument("--host", type=str, help="Server host (default: from config)")
 
     args = parser.parse_args()
 
-    # Load environment variables
+    if not args.http:
+        from .mcp_server import main as stdio_main
+
+        stdio_main()
+        return
+
+    # Legacy HTTP mode: also reads a local .env file
     load_dotenv()
 
     # Initialize settings AFTER arg parsing
@@ -336,7 +364,7 @@ def main() -> None:
         print("  - SHAREKHAN_VERSION_ID (default: 1005)")
         print("  - SHAREKHAN_STATE (default: 12345)")
         print("  - MCP_PORT (default: 8080)")
-        print("  - MCP_HOST (default: 0.0.0.0)")
+        print("  - MCP_HOST (default: 127.0.0.1)")
         sys.exit(1)
 
     # Override settings with CLI args if provided

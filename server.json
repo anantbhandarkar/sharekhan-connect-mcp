@@ -1,0 +1,62 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.anantbhandarkar/sharekhan-connect-mcp",
+  "title": "Sharekhan Connect",
+  "description": "Unofficial Sharekhan broker MCP server. Read-only by default; trading needs an explicit env flag.",
+  "repository": {
+    "url": "https://github.com/anantbhandarkar/sharekhan-connect-mcp",
+    "source": "github"
+  },
+  "version": "1.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "sharekhan-connect-mcp",
+      "version": "1.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SHAREKHAN_API_KEY",
+          "description": "Sharekhan API key",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "SHAREKHAN_SECRET_KEY",
+          "description": "Sharekhan secret key",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "SHAREKHAN_CUSTOMER_ID",
+          "description": "Numeric Sharekhan customer (login) ID",
+          "isRequired": true,
+          "isSecret": false,
+          "format": "string"
+        },
+        {
+          "name": "SHAREKHAN_VENDOR_KEY",
+          "description": "Vendor key, only for vendor login",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "SHAREKHAN_ENABLE_TRADING",
+          "description": "Set to 1 to enable place/modify/cancel order tools (REAL MONEY). Off by default.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string",
+          "default": "0",
+          "choices": ["0", "1"]
+        }
+      ]
+    }
+  ]
+}
