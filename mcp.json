@@ -1,13 +1,13 @@
 {
   "name": "Sharekhan Connect MCP Server",
   "description": "MCP integration for Sharekhan trading APIs",
-  "version": "1.0.0",
-  "author": "Sharekhan MCP Team",
+  "version": "1.1.0",
+  "author": "anantbhandarkar",
   "license": "MIT",
-  "homepage": "https://github.com/sharekhan-mcp/sharekhan-connect-mcp",
+  "homepage": "https://github.com/anantbhandarkar/sharekhan-connect-mcp",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sharekhan-mcp/sharekhan-connect-mcp.git"
+    "url": "https://github.com/anantbhandarkar/sharekhan-connect-mcp.git"
   },
   "mcp_version": "1.0.0",
   "server": {
