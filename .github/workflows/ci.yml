@@ -236,7 +236,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
-    needs: [type-check, code-quality, security-enhanced, format-check, test]
+    # No needs: this job uses no output from the other jobs. All jobs still must pass.
     
     steps:
     - uses: actions/checkout@v4
