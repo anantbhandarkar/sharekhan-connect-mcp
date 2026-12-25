@@ -23,10 +23,14 @@ jobs:
       with:
         python-version: "3.11"
     
+    - uses: astral-sh/setup-uv@v6
+      with:
+        enable-cache: true
+        cache-dependency-glob: pyproject.toml
+
     - name: Install dependencies
       run: |
-        python -m pip install --upgrade pip
-        pip install -e .[dev]
+        uv pip install --system -e .[dev]
     
     - name: Type check with mypy (strict)
       run: |
@@ -45,11 +49,15 @@ jobs:
       with:
         python-version: "3.11"
 
+    - uses: astral-sh/setup-uv@v6
+      with:
+        enable-cache: true
+        cache-dependency-glob: pyproject.toml
+
     - name: Install dependencies
       run: |
-        python -m pip install --upgrade pip
-        pip install -e .[dev,quality]
-        pip install radon>=6.0.0 xenon>=0.9.0 pydocstyle>=6.3.0
+        uv pip install --system -e .[dev,quality]
+        uv pip install --system "radon>=6.0.0" "xenon>=0.9.0" "pydocstyle>=6.3.0"
 
     - name: Check code complexity with radon
       run: |
@@ -80,10 +88,14 @@ jobs:
       with:
         python-version: "3.11"
 
+    - uses: astral-sh/setup-uv@v6
+      with:
+        enable-cache: true
+        cache-dependency-glob: pyproject.toml
+
     - name: Install dependencies
       run: |
-        python -m pip install --upgrade pip
-        pip install -e .[dev,security]
+        uv pip install --system -e .[dev,security]
 
     - name: Scan for secrets with detect-secrets
       run: |
@@ -113,11 +125,15 @@ jobs:
       with:
         python-version: "3.11"
     
+    - uses: astral-sh/setup-uv@v6
+      with:
+        enable-cache: true
+        cache-dependency-glob: pyproject.toml
+
     - name: Install formatting tools
       run: |
-        python -m pip install --upgrade pip
-        pip install -e .[dev]
-        pip install black isort
+        uv pip install --system -e .[dev]
+        uv pip install --system black isort
     
     - name: Check code formatting with Black
       run: |
@@ -128,7 +144,7 @@ jobs:
     - name: Check import sorting with isort
       run: |
         echo "🔍 Checking import sorting with isort..."
-        pip install isort
+        uv pip install --system isort
         isort --check-only --diff src/
         echo "✅ Import sorting is correct"
 
@@ -147,18 +163,14 @@ jobs:
       with:
         python-version: ${{ matrix.python-version }}
     
-    - name: Cache pip dependencies
-      uses: actions/cache@v4
+    - uses: astral-sh/setup-uv@v6
       with:
-        path: ~/.cache/pip
-        key: ${{ runner.os }}-pip-${{ hashFiles('**/pyproject.toml') }}
-        restore-keys: |
-          ${{ runner.os }}-pip-
-    
+        enable-cache: true
+        cache-dependency-glob: pyproject.toml
+
     - name: Install dependencies
       run: |
-        python -m pip install --upgrade pip
-        pip install -e .[dev,test,security]
+        uv pip install --system -e .[dev,test,security]
     
     - name: Quick formatting check (fail fast)
       run: |
@@ -246,10 +258,14 @@ jobs:
       with:
         python-version: "3.11"
     
+    - uses: astral-sh/setup-uv@v6
+      with:
+        enable-cache: true
+        cache-dependency-glob: pyproject.toml
+
     - name: Install build dependencies
       run: |
-        python -m pip install --upgrade pip
-        pip install build twine
+        uv pip install --system build twine
     
     - name: Build package
       run: |
